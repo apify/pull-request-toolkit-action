@@ -39,7 +39,7 @@ describe('main', () => {
 
         await main({ getOctokit, context: makeContext(makePullRequest('VojtaM39')), core, input: {} });
 
-        expect(core.setFailed).toHaveBeenCalledWith('Missing org-github-token input!');
+        expect(core.setFailed).toHaveBeenCalledWith('Missing github-token input!');
     });
 
     test('does not put a closed pull request back on the team board when the check is re-run', async () => {
@@ -70,7 +70,7 @@ describe('main', () => {
             getOctokit,
             context: makeContext(makePullRequest('VojtaM39')),
             core,
-            input: { 'org-github-token': 'token' },
+            input: { 'github-token': 'token' },
         });
 
         expect(closeIssues).toHaveBeenCalled();
@@ -102,7 +102,7 @@ describe('main', () => {
             return { info: vi.fn(), warning: vi.fn(), error: vi.fn(), setFailed: vi.fn() } as unknown as Core;
         }
 
-        const input = { 'org-github-token': 'token' };
+        const input = { 'github-token': 'token' };
 
         test.each([
             [

@@ -22,7 +22,7 @@ Once a pull request is merged into the default branch, the action closes the iss
 
 | Name           | Description                              | Example        | Required |
 |----------------|------------------------------------------|----------------|----------|
-| `org-token`    | GitHub token with access to organization | `github-token` | yes      |
+| `github-token` | GitHub token with access to organization | `github-token` | yes      |
 
 ## How to enable for a repository
 

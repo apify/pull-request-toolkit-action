@@ -19,7 +19,7 @@ export async function main({
     getOctokit: GetOctokitFunction;
     context: Context;
     core: Core;
-    input: { 'org-github-token'?: string };
+    input: { 'github-token'?: string };
 }) {
     try {
         const pullRequestFromContext = context.payload.pull_request;
@@ -35,7 +35,7 @@ export async function main({
         );
 
         // Secrets are not provided to `pull_request` runs from forks and Dependabot, there is nothing we can do then.
-        if ((isFromFork || isBotAuthor) && !input['org-github-token']) {
+        if ((isFromFork || isBotAuthor) && !input['github-token']) {
             core.info(
                 'Skipping toolkit action for a pull request from a fork or a bot, the secrets are not available.',
             );
@@ -43,10 +43,10 @@ export async function main({
         }
 
         // If the secret is missing at this point, the action is misconfigured and we should fail.
-        if (!input['org-github-token']) throw new Error('Missing org-github-token input!');
-        const orgOctokit = getOctokit(input['org-github-token'], { retry: { enabled: true }, request: { retries: 3 } });
+        if (!input['github-token']) throw new Error('Missing github-token input!');
+        const octokit = getOctokit(input['github-token'], { retry: { enabled: true }, request: { retries: 3 } });
 
-        const githubModel = new GitHubModel(orgOctokit);
+        const githubModel = new GitHubModel(octokit);
         const pullRequestToolkit = new PullRequestToolkit(
             githubModel,
             core,

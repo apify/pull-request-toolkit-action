@@ -1,11 +1,15 @@
 # This runs the action against itself to make sure it works as expected.
 # This is not the workflow that needs to be used in the repositories that want to use this action.
-# For that, see the run_action.yaml workflow.
+# For that, see workflow.yaml workflow.
 name: "[Testing] Apify Pull Request Toolkit"
 
 on:
   pull_request:
     types: ['opened', 'reopened', 'synchronize', 'labeled', 'unlabeled', 'edited', 'ready_for_review', 'closed']
+
+permissions:
+  contents: read # To check out the action.
+  id-token: write # To exchange the workflow's OIDC token for the app token.
 
 concurrency: # This is to make sure that it's executed only for the most recent changes of the pull request.
   group: testing-${{ github.ref }}
@@ -14,13 +18,22 @@ concurrency: # This is to make sure that it's executed only for the most recent 
 jobs:
   apify-pull-request-toolkit:
     # This is to make sure that this workflow is only run when the action is tested against itself.
-    if: github.repository == 'apify/pull-request-toolkit-action'
+    # Fork pull requests are skipped: GitHub never grants them `id-token: write`, so the token step would fail.
+    if: >-
+      github.repository == 'apify/pull-request-toolkit-action'
+      && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-22.04-arm64
     steps:
       - name: clone local repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Get GitHub app token
+        uses: apify/actions/get-github-app-token@031f19e0a6854fcf41ae1a963c0f7b8f1b9a960d
+        id: get-token
+        with:
+          app-id: ${{ vars.PULL_REQUEST_TOOLKIT_GITHUB_APP_ID }}
+
       - name: run pull-request-toolkit action
         uses: ./
         with:
-          org-github-token: ${{ secrets.PULL_REQUEST_TOOLKIT_ACTION_GITHUB_TOKEN }}
+          github-token: ${{ steps.get-token.outputs.token }}

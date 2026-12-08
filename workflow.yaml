@@ -9,8 +9,10 @@ on:
     types: ['opened', 'reopened', 'synchronize']
 
 
-# The action uses only the org token, so `GITHUB_TOKEN` (writable under `pull_request_target`) gets no permissions.
-permissions: {}
+# The action uses only the app token, so `GITHUB_TOKEN` (writable under `pull_request_target`) gets no permissions
+# beyond `id-token: write`, which the token step needs to exchange the workflow's OIDC token for the app token.
+permissions:
+  id-token: write
 
 concurrency: # This is to make sure that it's executed only for the most recent changes of the pull request.
   # Keyed by pull request, since `github.ref` is the base branch under `pull_request_target`.
@@ -24,7 +26,13 @@ jobs:
     if: github.repository != 'apify/pull-request-toolkit-action'
     runs-on: ubuntu-22.04-arm64
     steps:
-      - name: Apify Pull Request Toolkit
-        uses: apify/pull-request-toolkit-action@main
+      - name: Get GitHub app token
+        uses: apify/actions/get-github-app-token@031f19e0a6854fcf41ae1a963c0f7b8f1b9a960d
+        id: get-token
         with:
-          org-github-token: ${{ secrets.PULL_REQUEST_TOOLKIT_ACTION_GITHUB_TOKEN }}
+          app-id: ${{ vars.PULL_REQUEST_TOOLKIT_GITHUB_APP_ID }}
+
+      - name: Apify Pull Request Toolkit
+        uses: $/
+        with:
+          github-token: ${{ steps.get-token.outputs.token }}

@@ -2,7 +2,7 @@ name: 'Apify Pull Request Toolkit'
 description: 'This action automates a couple of processes connected with the management of GitHub pull requests.'
 author: 'Apify'
 inputs:
-    org-github-token:
+    github-token:
         required: true
         description: 'GitHub token with read and write access (required for GitHub Projects v2 sprint assignment)'
 runs:
@@ -11,7 +11,7 @@ runs:
         - name: 'Apify Pull Request Toolkit'
           uses: actions/github-script@v9
           env:
-            GITHUB_ORG_TOKEN: ${{ inputs.org-github-token }}
+            GITHUB_TOKEN: ${{ inputs.github-token }}
           with:
             script: |
               const { main } = require('${{ github.action_path }}/src/main.ts');
@@ -20,5 +20,5 @@ runs:
                   getOctokit,
                   context,
                   core,
-                  input: { 'org-github-token': process.env.GITHUB_ORG_TOKEN },
+                  input: { 'github-token': process.env.GITHUB_TOKEN },
               });
