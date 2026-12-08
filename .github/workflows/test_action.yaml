@@ -1,6 +1,6 @@
 # This runs the action against itself to make sure it works as expected.
 # This is not the workflow that needs to be used in the repositories that want to use this action.
-# For that, see workflow.yaml workflow.
+# For that, see the `run_action.yaml` workflow.
 name: "[Testing] Apify Pull Request Toolkit"
 
 on:
