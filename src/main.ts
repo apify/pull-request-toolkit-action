@@ -6,7 +6,6 @@ import {
     STATUS_FIELD_VALUES,
 } from './consts.ts';
 import { UserError } from './errors.ts';
-import { GitHubControllerActorClient } from './github_controller_actor_client.ts';
 import { GitHubModel } from './github_model.ts';
 import { PullRequestToolkit } from './pull_request_toolkit.ts';
 import type { Core, Context, GetOctokitFunction } from './types.ts';
@@ -20,7 +19,7 @@ export async function main({
     getOctokit: GetOctokitFunction;
     context: Context;
     core: Core;
-    input: { 'org-github-token'?: string; 'apify-api-token'?: string };
+    input: { 'org-github-token'?: string };
 }) {
     try {
         const pullRequestFromContext = context.payload.pull_request;
@@ -47,10 +46,7 @@ export async function main({
         if (!input['org-github-token']) throw new Error('Missing org-github-token input!');
         const orgOctokit = getOctokit(input['org-github-token'], { retry: { enabled: true }, request: { retries: 3 } });
 
-        if (!input['apify-api-token']) throw new Error('Missing apify-api-token input!');
-        const gitHubControllerActorClient = new GitHubControllerActorClient(input['apify-api-token']);
-
-        const githubModel = new GitHubModel(orgOctokit, gitHubControllerActorClient);
+        const githubModel = new GitHubModel(orgOctokit);
         const pullRequestToolkit = new PullRequestToolkit(
             githubModel,
             core,

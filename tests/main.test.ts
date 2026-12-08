@@ -70,7 +70,7 @@ describe('main', () => {
             getOctokit,
             context: makeContext(makePullRequest('VojtaM39')),
             core,
-            input: { 'org-github-token': 'token', 'apify-api-token': 'token' },
+            input: { 'org-github-token': 'token' },
         });
 
         expect(closeIssues).toHaveBeenCalled();
@@ -102,7 +102,7 @@ describe('main', () => {
             return { info: vi.fn(), warning: vi.fn(), error: vi.fn(), setFailed: vi.fn() } as unknown as Core;
         }
 
-        const input = { 'org-github-token': 'token', 'apify-api-token': 'token' };
+        const input = { 'org-github-token': 'token' };
 
         test.each([
             [
