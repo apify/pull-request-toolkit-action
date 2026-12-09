@@ -158,18 +158,17 @@ export class PullRequestToolkit {
         );
         if (!childTeams.length) throw new Error(`No child teams found in Product Engineering team!`);
 
-        let teamName: string | null = null;
-        for (const childTeam of childTeams) {
-            const members = await this.githubModel.getTeamMembers(this.pullRequestRepoOwner, childTeam.slug);
+        const childTeamsMembers = await Promise.all(
+            childTeams.map(async (childTeam) =>
+                this.githubModel.getTeamMembers(this.pullRequestRepoOwner, childTeam.slug),
+            ),
+        );
 
-            const isMember = members.some((member) => member?.login === userLogin);
-            if (!isMember) continue;
+        const usersTeamNames = childTeams
+            .filter((_, index) => childTeamsMembers[index].some((member) => member?.login === userLogin))
+            .map((childTeam) => childTeam.name);
 
-            if (TEAMS_TAKING_PRECEDENCE.includes(childTeam.name)) return childTeam.name;
-            teamName ??= childTeam.name;
-        }
-
-        return teamName;
+        return usersTeamNames.find((name) => TEAMS_TAKING_PRECEDENCE.includes(name)) ?? usersTeamNames[0] ?? null;
     }
 
     /**
