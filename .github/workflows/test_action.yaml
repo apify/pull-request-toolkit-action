@@ -28,7 +28,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Get GitHub app token
-        uses: apify/actions/get-github-app-token@8f06c9b2ebbb19cadb7bdb33248debdfc0ba3956
+        uses: apify/actions/get-github-app-token@90c4642c08c4bb4498a0b6759ee308dbc12dc3fc
         id: get-token
         with:
           app: apify-pull-request-toolkit
