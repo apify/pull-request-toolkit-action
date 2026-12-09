@@ -1,4 +1,4 @@
 version: 1
 apps:
-    apify-pull-request-toolkit:
-        - workflow: .github/workflows/test_action.yaml
+  apify-pull-request-toolkit:
+    - workflow: .github/workflows/test_action.yaml
